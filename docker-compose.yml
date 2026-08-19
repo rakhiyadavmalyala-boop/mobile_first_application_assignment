@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: taskmaster-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: taskmaster
+      POSTGRES_PASSWORD: taskmaster_password
+      POSTGRES_DB: taskmaster_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: taskmaster-backend
+    restart: always
+    environment:
+      PORT: 5000
+      DATABASE_URL: postgresql://taskmaster:taskmaster_password@postgres:5432/taskmaster_db?schema=public
+      JWT_SECRET: super-secret-jwt-key-for-taskmaster-prod-environment
+      EMAIL_PROVIDER: console
+      STORAGE_PROVIDER: local
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
